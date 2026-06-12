@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="CrimeIQ - AI-driven crime analytics, predictive mapping, and real-time operational response system.">
+  <title>CrimeIQ - AI-driven Crime Analytic Visualization Platform</title>
+
+  <!-- Google Fonts & FontAwesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Leaflet CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  
+  <!-- Leaflet Heatmap Plugin -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.heat/0.2.0/leaflet-heat.js"></script>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="app-container" id="app">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-top">
+        <div class="logo-section">
+          <i class="fa-solid fa-brain"></i>
+          <span class="logo-text">CrimeIQ</span>
+        </div>
+        
+        <nav>
+          <ul class="nav-menu">
+            <li class="nav-item active" id="nav-dashboard">
+              <a href="#"><i class="fa-solid fa-chart-line"></i> Command Center</a>
+            </li>
+            <li class="nav-item" id="nav-map-view">
+              <a href="#map-section"><i class="fa-solid fa-map-location-dot"></i> Patrol Map</a>
+            </li>
+            <li class="nav-item" id="nav-analytics-view">
+              <a href="#charts-section"><i class="fa-solid fa-chart-pie"></i> Analytics & Trends</a>
+            </li>
+            <li class="nav-item" id="nav-copilot-view">
+              <a href="#ai-copilot-section"><i class="fa-solid fa-message"></i> AI Copilot</a>
+            </li>
+          </ul>
+        </nav>
+      </div>
+
+      <!-- AI Engine Status Block in Sidebar -->
+      <div class="ai-status-card" id="ai-status-widget">
+        <div class="ai-status-header">
+          <span>AI PREDICT CORE</span>
+          <div class="ai-pulse-dot" id="ai-pulse-indicator"></div>
+        </div>
+        <div class="ai-stats-row">
+          <div>MODEL: CR-IQ-v2.9</div>
+          <div>PRECISION: <span id="val-precision">94.8%</span></div>
+          <div>LATENCY: <span id="val-latency">12ms</span></div>
+          <div>RISK EPOCH: <span id="val-epoch">2026.16</span></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Panel -->
+    <main class="main-content">
+      <!-- Top Dashboard Header -->
+      <header class="dashboard-header">
+        <div class="header-title-area">
+          <h1 id="main-heading">CrimeIQ Command Center</h1>
+          <p id="sub-heading">Real-Time Threat Intelligence & Operational Allocation</p>
+        </div>
+        
+        <div class="header-actions">
+          <div class="time-widget" id="realtime-clock" title="Current Local Time">
+            <i class="fa-regular fa-clock"></i>
+            <span id="current-time">18:35:00</span>
+          </div>
+          <button class="btn btn-glow" id="btn-sound-toggle" title="Toggle audio dispatch alerts">
+            <i class="fa-solid fa-volume-high"></i> Alerts On
+          </button>
+          <button class="btn btn-primary" id="btn-report-crime">
+            <i class="fa-solid fa-plus"></i> File Incident
+          </button>
+        </div>
+      </header>
+
+      <!-- Key Metrics Row -->
+      <section class="stats-grid" aria-label="Key Performance Indicators">
+        <div class="stat-card risk" id="card-risk-index">
+          <div class="stat-header">
+            <span class="stat-title">AI Risk Level</span>
+            <div class="stat-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+          </div>
+          <div class="stat-value" id="val-risk-level">MEDIUM</div>
+          <div class="stat-meta">
+            <i class="fa-solid fa-arrow-trend-up trend-up" id="trend-icon"></i>
+            <span id="val-risk-sub">+4.2% Risk Variance</span>
+          </div>
+        </div>
+
+        <div class="stat-card incidents" id="card-active-incidents">
+          <div class="stat-header">
+            <span class="stat-title">Unresolved Cases</span>
+            <div class="stat-icon"><i class="fa-solid fa-folder-open"></i></div>
+          </div>
+          <div class="stat-value" id="val-unresolved">42</div>
+          <div class="stat-meta">
+            <span>Total Logged: <strong id="val-total-logged">160</strong></span>
+          </div>
+        </div>
+
+        <div class="stat-card patrols" id="card-patrol-units">
+          <div class="stat-header">
+            <span class="stat-title">Active Patrols</span>
+            <div class="stat-icon"><i class="fa-solid fa-car-side"></i></div>
+          </div>
+          <div class="stat-value" id="val-patrols">18</div>
+          <div class="stat-meta">
+            <span id="val-patrol-status">Optimal Distribution</span>
+          </div>
+        </div>
+
+        <div class="stat-card resolved" id="card-resolution-rate">
+          <div class="stat-header">
+            <span class="stat-title">Resolution Rate</span>
+            <div class="stat-icon"><i class="fa-solid fa-shield-halved"></i></div>
+          </div>
+          <div class="stat-value" id="val-resolution">73.8%</div>
+          <div class="stat-meta">
+            <span class="trend-down"><i class="fa-solid fa-circle-check"></i> Target: >70.0%</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Main Grid: Geospatial Map & Live Dispatch Ticker -->
+      <section class="dashboard-grid" id="map-section">
+        <!-- Interactive Map Container -->
+        <div class="dashboard-card" id="map-card">
+          <div class="card-title-bar">
+            <h2 class="card-title"><i class="fa-solid fa-location-crosshairs"></i> Geospatial AI Predictive Overlay</h2>
+            <div class="filter-bar" id="map-filters">
+              <select class="filter-select" id="filter-category" title="Filter by Crime Category">
+                <option value="ALL">All Categories</option>
+                <option value="Violent">Violent</option>
+                <option value="Property">Property</option>
+                <option value="Narcotics">Narcotics</option>
+                <option value="Cyber">Cyber</option>
+                <option value="Public Disturbance">Public Disturbance</option>
+              </select>
+              <select class="filter-select" id="filter-sector" title="Filter by Sector">
+                <option value="ALL">All Sectors</option>
+                <option value="Sector A">Sector A (Downtown)</option>
+                <option value="Sector B">Sector B (Waterfront)</option>
+                <option value="Sector C">Sector C (Residential)</option>
+                <option value="Sector D">Sector D (Midtown)</option>
+              </select>
+              <select class="filter-select" id="filter-severity" title="Filter by Severity">
+                <option value="ALL">All Severities</option>
+                <option value="Critical">Critical</option>
+                <option value="High">High</option>
+                <option value="Medium">Medium</option>
+                <option value="Low">Low</option>
+              </select>
+            </div>
+          </div>
+          
+          <div class="map-container-box">
+            <!-- Leaflet Map Node -->
+            <div id="map"></div>
+            
+            <!-- Map Layer Toggles -->
+            <div class="map-layer-control" id="map-layer-control-panel">
+              <label class="layer-toggle">
+                <input type="checkbox" id="chk-heatmaps" checked> AI Crime Density Heatmap
+              </label>
+              <label class="layer-toggle">
+                <input type="checkbox" id="chk-patrols"> Optimized Patrol Vectors
+              </label>
+              <label class="layer-toggle">
+                <input type="checkbox" id="chk-precincts" checked> Precinct Sector Outlines
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Dispatch Logs Panel -->
+        <div class="dashboard-card dispatch-panel" id="dispatch-feed-card">
+          <div class="card-title-bar">
+            <h2 class="card-title"><i class="fa-solid fa-tower-broadcast"></i> Live Dispatch Feed</h2>
+            <button class="sound-toggle-btn" id="btn-pause-simulation" title="Pause simulation logs">
+              <i class="fa-solid fa-pause"></i>
+            </button>
+          </div>
+          <div class="dispatch-feed-container" id="dispatch-log-feed" aria-live="polite">
+            <!-- Simulated dispatch entries dynamically inserted here -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Analytics Charts Row -->
+      <section class="chart-container-row" id="charts-section">
+        <!-- Chart 1: Crime Category Breakdown -->
+        <div class="dashboard-card chart-item" id="chart-cat-card">
+          <div class="card-title-bar">
+            <h2 class="card-title"><i class="fa-solid fa-chart-pie"></i> Category Distribution</h2>
+          </div>
+          <div class="chart-wrapper">
+            <canvas id="chart-category-dist"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart 2: Crime Rate Trends & Prediction -->
+        <div class="dashboard-card chart-item" id="chart-trend-card">
+          <div class="card-title-bar">
+            <h2 class="card-title"><i class="fa-solid fa-chart-line"></i> Historical vs AI Forecast</h2>
+          </div>
+          <div class="chart-wrapper">
+            <canvas id="chart-forecast-trend"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart 3: Response Speed by Sector -->
+        <div class="dashboard-card chart-item" id="chart-speed-card">
+          <div class="card-title-bar">
+            <h2 class="card-title"><i class="fa-solid fa-gauge"></i> Sector Activity Density</h2>
+          </div>
+          <div class="chart-wrapper">
+            <canvas id="chart-sector-density"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- AI Copilot Panel & Interactive Analyst Chat -->
+      <section class="dashboard-card ai-copilot-card" id="ai-copilot-section">
+        <div class="card-title-bar">
+          <h2 class="card-title"><i class="fa-solid fa-robot"></i> CrimeIQ AI Intelligence Analyst</h2>
+          <span style="font-size: 0.8rem; color: var(--text-secondary); font-family: var(--font-mono)">ONLINE // SESSION_SECURE</span>
+        </div>
+        
+        <div class="ai-chat-layout">
+          <!-- Left: AI Analytics Output -->
+          <div class="ai-insights-panel" id="ai-insights-box-list">
+            <div class="ai-insight-box">
+              <div class="insight-header">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Risk Prediction Focus
+              </div>
+              <div class="insight-text" id="ai-insight-focus">
+                Sector B is designated as a High Threat zone for late night Property / Drug activity. Patrol strength should be reinforced by +25%.
+              </div>
+            </div>
+            
+            <div class="ai-insight-box">
+              <div class="insight-header">
+                <i class="fa-solid fa-circle-exclamation"></i> Peak Temporal Vulnerability
+              </div>
+              <div class="insight-text" id="ai-insight-hours">
+                AI model flags peak activity vector between 22:00 and 02:00. Auto-theft spikes predicted on weekends.
+              </div>
+            </div>
+
+            <div class="ai-insight-box">
+              <div class="insight-header">
+                <i class="fa-solid fa-shield-halved"></i> Action Plan
+              </div>
+              <div class="insight-text" id="ai-insight-action">
+                Enable Optimized Patrol Vectors overlay on the map to visualize deployment routing suggestions.
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Interactive Chat Panel -->
+          <div class="ai-chat-window">
+            <div class="chat-history" id="chat-history-container">
+              <div class="chat-bubble ai">
+                Hello. I am the CrimeIQ Core AI Analyst. I have scanned the Metro City database (160 active records). 
+                You can ask me to run deep analysis, query specific regions, filter incidents, or suggest patrol routes.
+                Try clicking one of the options below.
+              </div>
+            </div>
+
+            <!-- Suggestion Quick Buttons -->
+            <div class="chat-suggestions" id="quick-action-suggestions">
+              <button class="suggestion-pill" data-query="Identify high risk areas">Identify high risk areas</button>
+              <button class="suggestion-pill" data-query="Filter narcotics in Sector B">Filter narcotics in Sector B</button>
+              <button class="suggestion-pill" data-query="Suggest patrol deployment">Suggest patrol deployment</button>
+              <button class="suggestion-pill" data-query="Reset database filters">Reset filters</button>
+            </div>
+
+            <!-- Chat input -->
+            <form class="chat-input-area" id="chat-input-form">
+              <input type="text" class="chat-input" id="chat-user-input" placeholder="Query AI Analyst (e.g. 'Show cyber crimes in Sector A' or 'Analyze temporal trends')..." autocomplete="off">
+              <button type="submit" class="chat-send-btn" id="btn-send-message" aria-label="Send Query">
+                <i class="fa-solid fa-paper-plane"></i>
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- Page Footer -->
+      <footer class="app-footer">
+        <p>&copy; 2026 CrimeIQ Analytics Platform. AI Engine running local reasoning cores. Secured for Official Use Only.</p>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Incident Ingestion Modal Form -->
+  <div class="modal-overlay" id="report-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Report New Dispatch Incident</h2>
+        <button class="modal-close-btn" id="btn-modal-close" aria-label="Close Modal"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      
+      <form id="incident-report-form">
+        <!-- Form Content -->
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="modal-category">Crime Category</label>
+            <select class="form-control" id="modal-category" required>
+              <option value="Violent">Violent Crime</option>
+              <option value="Property">Property Crime</option>
+              <option value="Narcotics">Narcotics Violation</option>
+              <option value="Cyber">Cyber Threat</option>
+              <option value="Public Disturbance">Public Disturbance</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="modal-type">Incident Type</label>
+            <select class="form-control" id="modal-type" required>
+              <!-- Populated dynamically based on category selection -->
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="modal-sector">Pre-Assigned Sector</label>
+            <select class="form-control" id="modal-sector" required>
+              <option value="Sector A">Sector A (Downtown)</option>
+              <option value="Sector B">Sector B (Waterfront)</option>
+              <option value="Sector C">Sector C (Residential)</option>
+              <option value="Sector D">Sector D (Midtown)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="modal-severity">Severity Rating</label>
+            <select class="form-control" id="modal-severity" required>
+              <option value="Low">Low</option>
+              <option value="Medium">Medium</option>
+              <option value="High">High</option>
+              <option value="Critical">Critical</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="modal-desc">Incident Description</label>
+          <textarea class="form-control" id="modal-desc" placeholder="Specify dispatch logs, witness reports, and vehicle details..." required></textarea>
+        </div>
+
+        <div style="display: flex; justify-content: flex-end; gap: 1rem; margin-top: 1.5rem;">
+          <button type="button" class="btn" style="background: rgba(255,255,255,0.05); color: #fff;" id="btn-modal-cancel">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="btn-submit-incident">Process & Assessment</button>
+        </div>
+      </form>
+
+      <!-- Simulated AI Threat Assessment Overlay (Inside Modal) -->
+      <div class="ai-processing-overlay" id="modal-ai-overlay">
+        <div class="ai-loader-ring"></div>
+        <div class="ai-status-text" id="ai-modal-status-text">
+          INGESTING DISPATCH REPORT...
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Audio elements for high-tech alerts -->
+  <audio id="audio-alert" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-84.wav" preload="auto"></audio>
+  <audio id="audio-typing" src="https://assets.mixkit.co/active_storage/sfx/2568/2568-84.wav" preload="auto"></audio>
+
+  <!-- Application Logic -->
+  <script src="mockData.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
